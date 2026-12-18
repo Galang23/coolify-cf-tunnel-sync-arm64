@@ -44,6 +44,10 @@ jobs:
         id: repo
         run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
+      # Lets the amd64 runner build arm64 layers via emulation.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -69,5 +73,8 @@ jobs:
         with:
           context: .
           push: true
+          # Publish one manifest list for both architectures. A single
+          # `docker pull` then gets the right layer for amd64 or arm64 hosts.
+          platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

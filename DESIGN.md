@@ -80,4 +80,5 @@ docker-compose.yml           # for Coolify deploy
 ## Deploy
 
 User adds it as a Docker Compose service in Coolify itself, sets the env vars, done.
-Image: `ghcr.io/ksegit/coolify-cf-tunnel-sync:latest`.
+Image: `ghcr.io/galang23/coolify-cf-tunnel-sync-arm64:latest`. Multi-arch
+(`linux/amd64` + `linux/arm64`).

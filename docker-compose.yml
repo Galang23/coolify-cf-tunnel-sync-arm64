@@ -4,7 +4,7 @@
 
 services:
   coolify-cf-tunnel-sync:
-    image: ghcr.io/ksegit/coolify-cf-tunnel-sync:latest
+    image: ghcr.io/galang23/coolify-cf-tunnel-sync-arm64:latest
     restart: unless-stopped
     environment:
       # --- Required ---

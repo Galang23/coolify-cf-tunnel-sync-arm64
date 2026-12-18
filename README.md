@@ -1,6 +1,6 @@
 # coolify-cf-tunnel-sync
 
-[![GHCR image](https://img.shields.io/badge/ghcr.io-ksegit%2Fcoolify--cf--tunnel--sync-blue)](https://ghcr.io/ksegit/coolify-cf-tunnel-sync)
+[![GHCR image](https://img.shields.io/badge/ghcr.io-galang23%2Fcoolify--cf--tunnel--sync--arm64-blue)](https://ghcr.io/galang23/coolify-cf-tunnel-sync-arm64)
 
 Keep your Cloudflare Tunnel in sync with your Coolify apps. When you set a domain on an app in Coolify, this tool adds that hostname to your Cloudflare Tunnel for you. No more editing tunnel config by hand.
 
@@ -30,7 +30,7 @@ Add this service to your Coolify Docker Compose stack:
 ```yaml
 services:
   tunnel-sync:
-    image: ghcr.io/ksegit/coolify-cf-tunnel-sync:latest
+    image: ghcr.io/galang23/coolify-cf-tunnel-sync-arm64:latest
     environment:
       COOLIFY_URL: https://coolify.example.com
       COOLIFY_TOKEN: your-coolify-api-token
@@ -41,6 +41,19 @@ services:
 ```
 
 Five env vars are required: `COOLIFY_URL`, `COOLIFY_TOKEN`, `CF_API_TOKEN`, `CF_ACCOUNT_ID`, `CF_TUNNEL_ID`. Set `DRY_RUN: "true"` first if you want to see what it would do before it writes anything.
+
+## Architectures
+
+The published image is multi-arch: it supports both `linux/amd64` and
+`linux/arm64`. No extra config is needed — Docker/Coolify pulls the right
+layer automatically, so this works on ARM-based servers as well as x86 ones.
+
+To check what was pulled:
+
+```sh
+docker image inspect ghcr.io/galang23/coolify-cf-tunnel-sync-arm64:latest \
+  --format '{{.Architecture}}'
+```
 
 Your tunnel must be **remotely managed** (the config lives in Cloudflare, not in a local `config.yml`). See [docs/cloudflare-setup.md](docs/cloudflare-setup.md) for how to make the API token and find the ids.
 
