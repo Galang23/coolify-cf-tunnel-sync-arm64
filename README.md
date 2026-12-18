@@ -2,13 +2,13 @@
 
 [![GHCR image](https://img.shields.io/badge/ghcr.io-galang23%2Fcoolify--cf--tunnel--sync--arm64-blue)](https://ghcr.io/galang23/coolify-cf-tunnel-sync-arm64)
 
-Keep your Cloudflare Tunnel in sync with your Coolify apps. When you set a domain on an app in Coolify, this tool adds that hostname to your Cloudflare Tunnel for you. No more editing tunnel config by hand.
+Keep your Cloudflare Tunnel in sync with your Coolify apps and services. When you set a domain on an app or service in Coolify, this tool adds that hostname to your Cloudflare Tunnel for you. No more editing tunnel config by hand.
 
 ## How it works
 
 The tool is one small container. It runs a loop:
 
-1. Ask the Coolify API for all apps and their domains.
+1. Ask the Coolify API for all apps and services and their domains.
 2. Ask the Cloudflare API for the current tunnel config.
 3. Find domains that Coolify knows but the tunnel does not.
 4. Add those domains to the tunnel config. Nothing is ever removed.

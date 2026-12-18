@@ -3,7 +3,7 @@
 This guide shows you how to run `coolify-cf-tunnel-sync` on your own Coolify
 server. You do not need to know Docker. Just follow the steps.
 
-The tool watches your Coolify apps. When you give an app a new domain, the tool
+The tool watches your Coolify apps and services. When you give an app or service a new domain, the tool
 adds that domain to your Cloudflare Tunnel for you.
 
 ## What you need before you start

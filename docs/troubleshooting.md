@@ -25,7 +25,7 @@ Cloudflare checked your `CF_API_TOKEN` and said no.
 Coolify checked your `COOLIFY_TOKEN` and said no.
 
 - Make a token in Coolify under **Keys & Tokens** → **API tokens**.
-- Read permission is enough. The tool only lists applications.
+- Read permission is enough. The tool only lists applications and services.
 - Check `COOLIFY_URL` has no trailing path, e.g. `https://coolify.example.com`.
 
 ## Routes added but the site shows 502
