@@ -63,6 +63,9 @@ def test_get_domains_collects_all_apps():
             ],
         )
     )
+    respx.get(f"{BASE_URL}/api/v1/services").mock(
+        return_value=httpx.Response(200, json=[])
+    )
     with CoolifyClient(BASE_URL, "token") as client:
         assert client.get_domains() == {
             "a.example.com",
@@ -72,13 +75,55 @@ def test_get_domains_collects_all_apps():
 
 
 @respx.mock
+def test_get_domains_collects_services_applications():
+    respx.get(f"{BASE_URL}/api/v1/applications").mock(
+        return_value=httpx.Response(
+            200,
+            json=[{"fqdn": "https://app.example.com"}],
+        )
+    )
+    respx.get(f"{BASE_URL}/api/v1/services").mock(
+        return_value=httpx.Response(
+            200,
+            json=[
+                {
+                    "applications": [
+                        {"fqdn": "https://svc1.example.com, svc2.example.com"},
+                        {"fqdn": ["https://svc3.example.com:8443/app"]},
+                        {"fqdn": None},
+                        "not-a-dict",
+                    ]
+                },
+                {"applications": None},
+                {"applications": "not-a-list"},
+                {},
+                "not-a-dict",
+            ],
+        )
+    )
+    with CoolifyClient(BASE_URL, "token") as client:
+        assert client.get_domains() == {
+            "app.example.com",
+            "svc1.example.com",
+            "svc2.example.com",
+            "svc3.example.com",
+        }
+
+
+@respx.mock
 def test_get_domains_sends_bearer_token():
-    route = respx.get(f"{BASE_URL}/api/v1/applications").mock(
+    apps_route = respx.get(f"{BASE_URL}/api/v1/applications").mock(
+        return_value=httpx.Response(200, json=[])
+    )
+    services_route = respx.get(f"{BASE_URL}/api/v1/services").mock(
         return_value=httpx.Response(200, json=[])
     )
     with CoolifyClient(BASE_URL, "secret-token") as client:
         client.get_domains()
-    assert route.calls[0].request.headers["Authorization"] == (
+    assert apps_route.calls[0].request.headers["Authorization"] == (
+        "Bearer secret-token"
+    )
+    assert services_route.calls[0].request.headers["Authorization"] == (
         "Bearer secret-token"
     )
 
@@ -91,3 +136,23 @@ def test_get_applications_raises_on_http_error():
     with CoolifyClient(BASE_URL, "bad-token") as client:
         with pytest.raises(CoolifyError, match="401"):
             client.get_applications()
+
+
+@respx.mock
+def test_get_services_raises_on_http_error():
+    respx.get(f"{BASE_URL}/api/v1/services").mock(
+        return_value=httpx.Response(500, text="server error")
+    )
+    with CoolifyClient(BASE_URL, "token") as client:
+        with pytest.raises(CoolifyError, match="500"):
+            client.get_services()
+
+
+@respx.mock
+def test_get_services_raises_on_non_list():
+    respx.get(f"{BASE_URL}/api/v1/services").mock(
+        return_value=httpx.Response(200, json={"unexpected": True})
+    )
+    with CoolifyClient(BASE_URL, "token") as client:
+        with pytest.raises(CoolifyError, match="list of services"):
+            client.get_services()

@@ -25,6 +25,7 @@ ACCOUNT = "acc-1"
 TUNNEL = "tun-1"
 ZONE = "zone-1"
 APPS_URL = f"{COOLIFY_URL}/api/v1/applications"
+SERVICES_URL = f"{COOLIFY_URL}/api/v1/services"
 CONFIG_URL = (
     f"{API_BASE}/client/v4/accounts/{ACCOUNT}"
     f"/cfd_tunnel/{TUNNEL}/configurations"
@@ -113,6 +114,9 @@ def make_config(**overrides) -> Config:
 def mock_apps(domains_fqdn: str):
     respx.get(APPS_URL).mock(
         return_value=httpx.Response(200, json=[{"fqdn": domains_fqdn}])
+    )
+    respx.get(SERVICES_URL).mock(
+        return_value=httpx.Response(200, json=[])
     )
 
 

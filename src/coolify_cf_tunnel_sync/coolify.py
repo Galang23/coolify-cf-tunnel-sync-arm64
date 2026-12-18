@@ -1,6 +1,6 @@
 """Small client for the Coolify v1 API.
 
-We only read data: the list of applications and their domains (fqdn).
+We only read data: the list of applications and services and their domains (fqdn).
 """
 
 from __future__ import annotations
@@ -75,9 +75,9 @@ class CoolifyClient:
     def __exit__(self, *exc: object) -> None:
         self.close()
 
-    def get_applications(self) -> list[dict[str, Any]]:
-        """Fetch all applications. Raise CoolifyError on failure."""
-        response = self._client.get("/api/v1/applications")
+    def _get_list(self, path: str, label: str) -> list[dict[str, Any]]:
+        """Fetch a JSON list from a Coolify API endpoint."""
+        response = self._client.get(path)
         if response.status_code != 200:
             raise CoolifyError(
                 f"Coolify API returned HTTP {response.status_code}: "
@@ -85,13 +85,30 @@ class CoolifyClient:
             )
         data = response.json()
         if not isinstance(data, list):
-            raise CoolifyError("Coolify API did not return a list of apps")
+            raise CoolifyError(f"Coolify API did not return a list of {label}")
         return data
 
+    def get_applications(self) -> list[dict[str, Any]]:
+        """Fetch all applications. Raise CoolifyError on failure."""
+        return self._get_list("/api/v1/applications", "apps")
+
+    def get_services(self) -> list[dict[str, Any]]:
+        """Fetch all services. Raise CoolifyError on failure."""
+        return self._get_list("/api/v1/services", "services")
+
     def get_domains(self) -> set[str]:
-        """Return the set of bare hostnames across all applications."""
+        """Return the set of bare hostnames across all applications and services."""
         domains: set[str] = set()
         for app in self.get_applications():
             if isinstance(app, dict):
                 domains.update(parse_fqdn(app.get("fqdn")))
+        for service in self.get_services():
+            if not isinstance(service, dict):
+                continue
+            svc_apps = service.get("applications", [])
+            if not isinstance(svc_apps, list):
+                continue
+            for svc_app in svc_apps:
+                if isinstance(svc_app, dict):
+                    domains.update(parse_fqdn(svc_app.get("fqdn")))
         return domains
